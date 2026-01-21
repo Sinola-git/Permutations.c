@@ -1,0 +1,55 @@
+#include <stdlib.h>
+#include <string.h>
+
+void backtrack(int* nums, int numsSize,
+               int* temp, int tempSize,
+               int* used,
+               int*** result, int* returnSize, int** returnColumnSizes) {
+
+    // One full permutation formed
+    if (tempSize == numsSize) {
+        (*result)[*returnSize] = (int*)malloc(numsSize * sizeof(int));
+        memcpy((*result)[*returnSize], temp, numsSize * sizeof(int));
+        (*returnColumnSizes)[*returnSize] = numsSize;
+        (*returnSize)++;
+        return;
+    }
+
+    for (int i = 0; i < numsSize; i++) {
+        if (used[i]) continue;
+
+        used[i] = 1;
+        temp[tempSize] = nums[i];
+
+        backtrack(nums, numsSize,
+                  temp, tempSize + 1,
+                  used,
+                  result, returnSize, returnColumnSizes);
+
+        used[i] = 0; // backtrack
+    }
+}
+
+int** permute(int* nums, int numsSize,
+              int* returnSize, int** returnColumnSizes) {
+
+    // Maximum permutations = 6! = 720
+    int maxResults = 720;
+
+    int** result = (int**)malloc(maxResults * sizeof(int*));
+    *returnColumnSizes = (int*)malloc(maxResults * sizeof(int));
+    *returnSize = 0;
+
+    int* temp = (int*)malloc(numsSize * sizeof(int));
+    int* used = (int*)calloc(numsSize, sizeof(int));
+
+    backtrack(nums, numsSize,
+              temp, 0,
+              used,
+              &result, returnSize, returnColumnSizes);
+
+    free(temp);
+    free(used);
+
+    return result;
+}
